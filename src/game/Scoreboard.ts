@@ -8,7 +8,7 @@ export class Scoreboard extends Text {
       text: "Score: 0",
       style: new TextStyle({
         fontFamily: '"Press Start 2P", "Courier New", monospace',
-        fontSize: 28,
+        fontSize: 24,
         fontWeight: "bold",
         fill: 0xffffff,
         stroke: {

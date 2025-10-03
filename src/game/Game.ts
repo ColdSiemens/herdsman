@@ -20,6 +20,8 @@ import { Animal } from "./entities/Animal";
 import { Hero } from "./entities/Hero";
 import { Playfield } from "./Playfield";
 import { Scoreboard } from "./Scoreboard";
+import { AudioManager } from "./audio/AudioManager";
+import { MuteButton } from "./ui/MuteButton";
 import {
   clampPointMut,
   randomFloat,
@@ -54,6 +56,8 @@ export class Game implements GameContext {
 
   private readonly systems: GameSystem[];
   private readonly pointerTarget = new Point();
+  private readonly audio = new AudioManager();
+  private readonly muteButton = new MuteButton();
   private animalVariants: AnimalAnimationVariant[] = [];
 
   constructor(app: Application) {
@@ -67,6 +71,12 @@ export class Game implements GameContext {
     this.hero = new Hero(HERO_RADIUS);
     this.hero.zIndex = 2;
     this.scoreboard = new Scoreboard();
+    this.muteButton.zIndex = 3;
+    this.muteButton.on("pointertap", () => {
+      this.audio.startBackground();
+      const muted = this.audio.toggleMute();
+      this.muteButton.setMuted(muted);
+    });
 
     this.systems = [
       new SpawnSystem(),
@@ -86,9 +96,12 @@ export class Game implements GameContext {
     this.world.addChild(this.playfield);
     this.world.addChild(this.hero);
     this.ui.addChild(this.scoreboard);
+    this.ui.addChild(this.muteButton);
     this.scoreboard.reset();
 
     await this.loadAssets();
+    await this.audio.init();
+    this.muteButton.setMuted(this.audio.isMuted());
 
     this.attachInteractions();
     this.handleResize();
@@ -212,6 +225,7 @@ export class Game implements GameContext {
 
     this.scoreboard.add(1);
     this.spawnAnimal();
+    this.audio.playDelivery();
   }
 
   assignPatrolTarget(animal: Animal): void {
@@ -248,6 +262,7 @@ export class Game implements GameContext {
   private attachInteractions(): void {
     this.app.stage.eventMode = "static";
     this.app.stage.on("pointerdown", (event) => {
+      this.audio.startBackground();
       this.pointerTarget.set(event.global.x, event.global.y);
       clampPointMut(this.pointerTarget, this.playArea);
       this.hero.setTarget(this.pointerTarget);
@@ -267,7 +282,11 @@ export class Game implements GameContext {
       clampPointMut(animal.patrolTarget, this.playArea);
     }
 
-    this.scoreboard.position.set(width / 2, 16);
+    this.scoreboard.position.set(width / 2, 12);
+    this.muteButton.position.set(
+      width - this.muteButton.width - FIELD_PADDING,
+      FIELD_PADDING,
+    );
 
     // Center hero if positioned at origin (initial load)
     if (this.hero.position.x === 0 && this.hero.position.y === 0) {

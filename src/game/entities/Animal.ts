@@ -79,7 +79,7 @@ export class Animal extends Container {
       return;
     }
 
-    let nextFacing: AnimalFacing = this.facing;
+    let nextFacing: AnimalFacing;
     if (Math.abs(dx) > Math.abs(dy)) {
       nextFacing = dx >= 0 ? "right" : "left";
     } else {
