@@ -1,14 +1,15 @@
 import { Point, Rectangle } from "pixi.js";
+import { SAFE_ZONE_PADDING } from "./constants";
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
 export function clampPointMut(point: Point, bounds: Rectangle): void {
-  const right = bounds.x + bounds.width;
-  const bottom = bounds.y + bounds.height;
-  point.x = clamp(point.x, bounds.x, right);
-  point.y = clamp(point.y, bounds.y, bottom);
+  const right = bounds.x + bounds.width - SAFE_ZONE_PADDING;
+  const bottom = bounds.y + bounds.height - SAFE_ZONE_PADDING;
+  point.x = clamp(point.x, bounds.x + SAFE_ZONE_PADDING, right);
+  point.y = clamp(point.y, bounds.y + SAFE_ZONE_PADDING, bottom);
 }
 
 export function distanceBetween(a: Point, b: Point): number {
@@ -71,8 +72,12 @@ export function randomFloat(min: number, max: number): number {
 
 export function randomPointInRect(rect: Rectangle): Point {
   return new Point(
-    rect.x + Math.random() * rect.width,
-    rect.y + Math.random() * rect.height,
+    rect.x +
+      SAFE_ZONE_PADDING +
+      Math.random() * (rect.width - SAFE_ZONE_PADDING * 2),
+    rect.y +
+      SAFE_ZONE_PADDING +
+      Math.random() * (rect.height - SAFE_ZONE_PADDING * 2),
   );
 }
 
@@ -84,8 +89,8 @@ export function randomPointNear(
   const angle = Math.random() * Math.PI * 2;
   const distance = Math.random() * radius;
   const candidate = new Point(
-    origin.x + Math.cos(angle) * distance,
-    origin.y + Math.sin(angle) * distance,
+    origin.x + SAFE_ZONE_PADDING + Math.cos(angle) * distance,
+    origin.y + SAFE_ZONE_PADDING + Math.sin(angle) * distance,
   );
   clampPointMut(candidate, bounds);
   return candidate;

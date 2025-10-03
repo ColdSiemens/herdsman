@@ -34,6 +34,9 @@ export class FollowerSystem implements GameSystem {
             : -this.fallbackSlot.lateral,
       };
 
+      const previousX = animal.position.x;
+      const previousY = animal.position.y;
+
       this.target.set(
         game.hero.position.x -
           this.forward.x * slot.distance +
@@ -46,6 +49,12 @@ export class FollowerSystem implements GameSystem {
       stepTowards(animal.position, this.target, speed, this.temp);
       animal.position.copyFrom(this.temp);
       clampPointMut(animal.position, game.playArea);
+
+      animal.direction.set(
+        animal.position.x - previousX,
+        animal.position.y - previousY,
+      );
+      animal.updateMotion(animal.direction.x, animal.direction.y);
     });
   }
 }

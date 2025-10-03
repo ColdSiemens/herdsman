@@ -7,13 +7,18 @@ export class Scoreboard extends Text {
     super({
       text: "Score: 0",
       style: new TextStyle({
-        fontFamily: "Inter, Arial, sans-serif",
+        fontFamily: '"Press Start 2P", "Courier New", monospace',
         fontSize: 28,
         fontWeight: "bold",
         fill: 0xffffff,
+        stroke: {
+          color: 0x000000,
+          width: 4,
+        },
         dropShadow: {
-          blur: 4,
-          alpha: 0.35,
+          blur: 0,
+          alpha: 0.5,
+          distance: 5,
         },
       }),
     });

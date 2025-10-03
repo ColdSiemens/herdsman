@@ -1,10 +1,15 @@
-import { Application, Container, Point, Rectangle } from "pixi.js";
 import {
-  ANIMAL_COLOR,
-  ANIMAL_OUTLINE_COLOR,
+  Application,
+  Assets,
+  Container,
+  Point,
+  Rectangle,
+  Texture,
+} from "pixi.js";
+import {
   ANIMAL_RADIUS,
   FIELD_PADDING,
-  HERO_COLOR,
+  SAFE_ZONE_PADDING,
   HERO_RADIUS,
   INITIAL_ANIMAL_RANGE,
   PATROL_RETARGET_RANGE,
@@ -29,6 +34,11 @@ import { HeroMovementSystem } from "./systems/HeroMovementSystem";
 import { PatrolSystem } from "./systems/PatrolSystem";
 import { RecruitmentSystem } from "./systems/RecruitmentSystem";
 import { SpawnSystem } from "./systems/SpawnSystem";
+import {
+  loadAnimalAnimationVariants,
+  type AnimalAnimationVariant,
+} from "./assets/animalAnimations";
+import { loadHeroAnimationSet } from "./assets/heroAnimations";
 
 export class Game implements GameContext {
   readonly app: Application;
@@ -44,6 +54,7 @@ export class Game implements GameContext {
 
   private readonly systems: GameSystem[];
   private readonly pointerTarget = new Point();
+  private animalVariants: AnimalAnimationVariant[] = [];
 
   constructor(app: Application) {
     this.app = app;
@@ -53,7 +64,7 @@ export class Game implements GameContext {
 
     this.playfield = new Playfield();
     this.playfield.zIndex = 0;
-    this.hero = new Hero(HERO_RADIUS, HERO_COLOR);
+    this.hero = new Hero(HERO_RADIUS);
     this.hero.zIndex = 2;
     this.scoreboard = new Scoreboard();
 
@@ -77,6 +88,8 @@ export class Game implements GameContext {
     this.ui.addChild(this.scoreboard);
     this.scoreboard.reset();
 
+    await this.loadAssets();
+
     this.attachInteractions();
     this.handleResize();
     this.spawnInitialAnimals();
@@ -86,17 +99,83 @@ export class Game implements GameContext {
     window.addEventListener("resize", () => this.handleResize());
   }
 
-  spawnAnimal(): Animal {
-    const animal = new Animal(
-      ANIMAL_RADIUS,
-      ANIMAL_COLOR,
-      ANIMAL_OUTLINE_COLOR,
+  private async loadAssets(): Promise<void> {
+    const [heroAnimations, animalVariants, tileset] = await Promise.all([
+      loadHeroAnimationSet(),
+      loadAnimalAnimationVariants(),
+      Assets.load<Texture>("/assets/sprites/Tileset/Tileset Spring.png"),
+    ]);
+
+    this.animalVariants = animalVariants;
+
+    const textureSize = 16;
+    const displayScale = 4;
+    const tileSize = textureSize * displayScale;
+    const maxCols = Math.floor(tileset.width / textureSize);
+    const maxRows = Math.floor(tileset.height / textureSize);
+
+    const tileAt = (col: number, row: number): Texture => {
+      if (col >= maxCols || row >= maxRows) {
+        throw new Error(`Tile coordinate (${col}, ${row}) out of bounds`);
+      }
+
+      const x = tileset.width - (col + 1) * textureSize;
+      const y = tileset.height - (row + 1) * textureSize;
+
+      const texture = new Texture({
+        source: tileset.source,
+        frame: new Rectangle(x, y, textureSize, textureSize),
+      });
+      texture.source.style.scaleMode = "nearest";
+      return texture;
+    };
+
+    const toYardRow = (row: number): number => row + 4;
+
+    this.playfield.setTileTextures(
+      {
+        size: tileSize,
+        center: tileAt(2, 1),
+        top: tileAt(1, 3),
+        bottom: tileAt(2, 0),
+        left: tileAt(3, 2),
+        right: tileAt(0, 1),
+        topLeft: tileAt(3, 3),
+        topRight: tileAt(0, 3),
+        bottomLeft: tileAt(3, 0),
+        bottomRight: tileAt(0, 0),
+      },
+      {
+        size: tileSize,
+        center: tileAt(2, toYardRow(1)),
+        top: tileAt(1, toYardRow(3)),
+        bottom: tileAt(2, toYardRow(0)),
+        left: tileAt(3, toYardRow(2)),
+        right: tileAt(0, toYardRow(1)),
+        topLeft: tileAt(3, toYardRow(3)),
+        topRight: tileAt(0, toYardRow(3)),
+        bottomLeft: tileAt(3, toYardRow(0)),
+        bottomRight: tileAt(0, toYardRow(0)),
+      },
     );
+
+    this.hero.setAnimationSet(heroAnimations);
+  }
+
+  spawnAnimal(): Animal {
+    const animal = new Animal(ANIMAL_RADIUS);
+    const variant = this.animalVariants.length
+      ? this.animalVariants[randomInt(0, this.animalVariants.length - 1)]
+      : undefined;
+    if (variant) {
+      animal.setAnimationSet(variant.animations);
+      animal.updateMotion(0, 0);
+    }
     animal.zIndex = 1;
 
     if (this.playArea.width <= 0 || this.playArea.height <= 0) {
-      const defaultX = FIELD_PADDING;
-      const defaultY = FIELD_PADDING;
+      const defaultX = FIELD_PADDING + SAFE_ZONE_PADDING;
+      const defaultY = FIELD_PADDING + SAFE_ZONE_PADDING;
       animal.position.set(defaultX, defaultY);
     } else {
       animal.position.copyFrom(randomPointInRect(this.playArea));
@@ -188,7 +267,7 @@ export class Game implements GameContext {
       clampPointMut(animal.patrolTarget, this.playArea);
     }
 
-    this.scoreboard.position.set(width / 2, 24);
+    this.scoreboard.position.set(width / 2, 16);
 
     // Center hero if positioned at origin (initial load)
     if (this.hero.position.x === 0 && this.hero.position.y === 0) {

@@ -1,4 +1,4 @@
-export const FIELD_COLOR = 0x3c9a3d;
+export const FIELD_COLOR = 0x87ceeb;
 export const HERO_COLOR = 0xd74d4d;
 export const ANIMAL_COLOR = 0xffffff;
 export const ANIMAL_OUTLINE_COLOR = 0xcccccc;
@@ -9,8 +9,9 @@ export const FOLLOW_RADIUS = 90;
 export const MAX_FOLLOWERS = 5;
 export const HERO_RADIUS = 20;
 export const ANIMAL_RADIUS = 14;
-export const FIELD_PADDING = 48;
-export const INITIAL_ANIMAL_RANGE = { min: 4, max: 8 } as const;
+export const FIELD_PADDING = 32;
+export const SAFE_ZONE_PADDING = 32;
+export const INITIAL_ANIMAL_RANGE = { min: 3, max: 8 } as const;
 export const SPAWN_INTERVAL_RANGE = { min: 5, max: 10 } as const;
 export const MAX_ANIMALS_ON_FIELD = 12;
 export const PATROL_SPEED = 70;

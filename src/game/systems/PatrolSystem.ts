@@ -22,6 +22,9 @@ export class PatrolSystem implements GameSystem {
         continue;
       }
 
+      const previousX = animal.position.x;
+      const previousY = animal.position.y;
+
       animal.patrolTimer -= dt;
       const remainingDistance = distanceBetween(
         animal.position,
@@ -48,6 +51,12 @@ export class PatrolSystem implements GameSystem {
       );
       animal.position.copyFrom(this.temp);
       clampPointMut(animal.position, game.playArea);
+
+      animal.direction.set(
+        animal.position.x - previousX,
+        animal.position.y - previousY,
+      );
+      animal.updateMotion(animal.direction.x, animal.direction.y);
     }
   }
 }

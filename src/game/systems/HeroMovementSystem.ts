@@ -12,6 +12,7 @@ export class HeroMovementSystem implements GameSystem {
     const distance = Math.hypot(dx, dy);
 
     if (distance <= this.stopThreshold) {
+      hero.updateAnimation(false, hero.direction);
       return;
     }
 
@@ -26,5 +27,6 @@ export class HeroMovementSystem implements GameSystem {
     );
 
     clampPointMut(hero.position, playArea);
+    hero.updateAnimation(true, direction);
   }
 }
