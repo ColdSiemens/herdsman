@@ -2,6 +2,8 @@
 
 A PixiJS-powered top-down herding prototype where the player clicks to guide the shepherd, recruit wandering animals, and deliver them to the yard for points. The project demonstrates entity-based architecture, animated sprite handling, lightweight AI behaviours, and a small audio/UI layer suitable for rapid iteration.
 
+[Live demo](https://herdsman-jet.vercel.app)
+
 ## Gameplay Highlights
 - Responsive click-to-move hero with idle/walk animations that track facing.
 - Procedurally spawned animals (multiple sprite variants) that patrol until recruited, then follow in formation and score on delivery.
