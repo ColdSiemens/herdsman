@@ -24,4 +24,5 @@ A PixiJS-powered top-down herding prototype where the player clicks to guide the
 - Asset scale modes are forced to `nearest` to retain crisp edges when upscaled.
 
 ## Art & Audio Credits
-_Add links here to the sprite sheets, tile sets, and sounds used in this prototype once attribution sources are confirmed._
+Textures and sprites downloaded from [Emanuelle Dev](https://emanuelledev.itch.io/farm-rpg)
+Audio downloaded from [Pixabay](https://pixabay.com/music)
