@@ -116,30 +116,23 @@ export class Game implements GameContext {
     this.followers.push(animal);
   }
 
-  deliverFollowers(): number {
-    if (!this.followers.length) {
-      return 0;
+  deliverFollower(animal: Animal): void {
+    const followerIndex = this.followers.indexOf(animal);
+    if (followerIndex < 0) {
+      return;
     }
 
-    const delivered = this.followers.splice(0, this.followers.length);
-    delivered.forEach((animal) => {
-      animal.markDelivered();
-      this.world.removeChild(animal);
-      const index = this.animals.indexOf(animal);
-      if (index >= 0) {
-        this.animals.splice(index, 1);
-      }
-    });
+    this.followers.splice(followerIndex, 1);
+    animal.markDelivered();
+    this.world.removeChild(animal);
 
-    const deliveredCount = delivered.length;
-    if (deliveredCount > 0) {
-      this.scoreboard.add(deliveredCount);
-      for (let i = 0; i < deliveredCount; i += 1) {
-        this.spawnAnimal();
-      }
+    const poolIndex = this.animals.indexOf(animal);
+    if (poolIndex >= 0) {
+      this.animals.splice(poolIndex, 1);
     }
 
-    return deliveredCount;
+    this.scoreboard.add(1);
+    this.spawnAnimal();
   }
 
   assignPatrolTarget(animal: Animal): void {

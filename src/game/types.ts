@@ -17,7 +17,7 @@ export interface GameContext {
 
   spawnAnimal(): Animal;
   addFollower(animal: Animal): void;
-  deliverFollowers(): number;
+  deliverFollower(animal: Animal): void;
   assignPatrolTarget(animal: Animal): void;
   scheduleNextSpawn(): void;
 }
