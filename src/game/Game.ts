@@ -59,6 +59,7 @@ export class Game implements GameContext {
   private readonly audio = new AudioManager();
   private readonly muteButton = new MuteButton();
   private animalVariants: AnimalAnimationVariant[] = [];
+  private resizeTimeout?: number;
 
   constructor(app: Application) {
     this.app = app;
@@ -109,7 +110,7 @@ export class Game implements GameContext {
     this.scheduleNextSpawn();
 
     this.app.ticker.add((ticker) => this.update(ticker.deltaMS / 1000));
-    window.addEventListener("resize", () => this.handleResize());
+    window.addEventListener("resize", () => this.debouncedResize());
   }
 
   private async loadAssets(): Promise<void> {
@@ -267,6 +268,16 @@ export class Game implements GameContext {
       clampPointMut(this.pointerTarget, this.playArea);
       this.hero.setTarget(this.pointerTarget);
     });
+  }
+
+  private debouncedResize(): void {
+    if (this.resizeTimeout) {
+      clearTimeout(this.resizeTimeout);
+    }
+    this.resizeTimeout = window.setTimeout(() => {
+      this.handleResize();
+      this.resizeTimeout = undefined;
+    }, 16); // ~60fps
   }
 
   private handleResize(): void {
